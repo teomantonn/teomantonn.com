@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teoman Tonn — Journalist & Video-Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=General+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f4f2ee;
+    --mid: #a0a0a0;
+    --subtle: rgba(244,242,238,0.08);
+    --subtle2: rgba(244,242,238,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'General Sans', sans-serif;
+    font-weight: 300;
+    cursor: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--white);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid rgba(244,242,238,0.4);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.06s linear;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 32px 56px;
+  }
+  nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%);
+    z-index: -1;
+  }
+  .nav-logo {
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 48px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--mid);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 400;
+    transition: color 0.25s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  /* Hero */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 56px 96px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 70% 50%, rgba(255,255,255,0.03) 0%, transparent 60%),
+      var(--black);
+  }
+  .hero-line-top {
+    position: absolute;
+    top: 0; left: 56px; right: 56px;
+    height: 1px;
+    background: var(--subtle2);
+    top: 88px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.2s forwards;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-title {
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 700;
+    font-size: clamp(72px, 10vw, 148px);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.4s forwards;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 48px;
+  }
+  .hero-title span {
+    display: block;
+    color: var(--white);
+  }
+  .hero-title span.outline {
+    -webkit-text-stroke: 1px rgba(244,242,238,0.3);
+    color: transparent;
+  }
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--mid);
+    max-width: 340px;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--white);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(244,242,238,0.25);
+    padding-bottom: 6px;
+    transition: gap 0.3s, border-color 0.3s;
+    font-weight: 400;
+  }
+  .hero-cta:hover { gap: 20px; border-color: var(--white); }
+  .hero-number {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: rgba(244,242,238,0.2);
+    position: absolute;
+    right: 0; bottom: 0;
+  }
+
+  /* Publications */
+  #publications {
+    padding: 40px 56px;
+    border-top: 1px solid var(--subtle);
+    border-bottom: 1px solid var(--subtle);
+  }
+  .pub-inner {
+    display: flex;
+    align-items: center;
+    gap: 56px;
+  }
+  .pub-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(244,242,238,0.25);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pub-logos {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .pub-name {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(244,242,238,0.35);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .pub-name:hover { color: var(--white); }
+
+  /* About */
+  #about {
+    padding: 128px 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 96px;
+    align-items: center;
+  }
+  .about-img-wrap {
+    position: relative;
+  }
+  .about-img-wrap img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    object-position: top;
+    filter: grayscale(100%) contrast(1.1);
+  }
+  .about-img-label {
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    padding: 12px 16px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--mid);
+  }
+  .section-title {
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 600;
+    font-size: clamp(40px, 4.5vw, 64px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 40px;
+  }
+  .section-title .dim { color: rgba(244,242,238,0.3); }
+  .about-text {
+    font-size: 16px;
+    line-height: 1.85;
+    color: rgba(244,242,238,0.6);
+    margin-bottom: 18px;
+  }
+  .about-quote {
+    margin-top: 40px;
+    padding: 28px 32px;
+    border: 1px solid var(--subtle2);
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(244,242,238,0.85);
+    font-style: italic;
+    font-family: 'General Sans', sans-serif;
+  }
+
+  /* Portfolio */
+  #portfolio {
+    padding: 128px 56px;
+    border-top: 1px solid var(--subtle);
+  }
+  .portfolio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 64px;
+  }
+  .portfolio-tabs {
+    display: flex;
+    gap: 2px;
+  }
+  .tab {
+    padding: 10px 22px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    cursor: none;
+    transition: all 0.25s;
+    border: 1px solid transparent;
+    background: none;
+    font-family: 'General Sans', sans-serif;
+    font-weight: 400;
+  }
+  .tab:hover { color: var(--white); border-color: var(--subtle2); }
+  .tab.active {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+    font-weight: 500;
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--subtle);
+  }
+  .portfolio-item {
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    background: var(--black);
+    display: none;
+  }
+  .portfolio-item.show { display: block; }
+  .portfolio-item.featured {
+    grid-column: span 2;
+    aspect-ratio: 16/9;
+  }
+  .pi-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.05);
+    transform: scale(1.04);
+    transition: transform 0.7s ease, filter 0.5s ease;
+  }
+  .portfolio-item:hover .pi-img {
+    transform: scale(1.0);
+    filter: grayscale(60%) contrast(1.05);
+  }
+  .portfolio-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.97) 0%, rgba(8,8,8,0.3) 60%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 28px;
+  }
+  .pi-cat {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 8px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.35s 0.05s;
+  }
+  .pi-title {
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    transform: translateY(8px);
+    transition: transform 0.35s;
+  }
+  .pi-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.35s 0.1s;
+  }
+  .portfolio-item:hover .pi-cat,
+  .portfolio-item:hover .pi-link { opacity: 1; transform: translateY(0); }
+  .portfolio-item:hover .pi-title { transform: translateY(0); }
+  .pi-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 16px 20px 14px;
+    background: linear-gradient(to top, rgba(8,8,8,0.8), transparent);
+  }
+  .pi-label-cat {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 3px;
+  }
+  .pi-label-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Contact */
+  #contact {
+    padding: 160px 56px;
+    border-top: 1px solid var(--subtle);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 96px;
+    align-items: start;
+  }
+  .contact-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--mid);
+    margin-bottom: 56px;
+    margin-top: 24px;
+  }
+  .contact-links { display: flex; flex-direction: column; gap: 1px; }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    text-decoration: none;
+    color: var(--white);
+    padding: 22px 24px;
+    background: var(--subtle);
+    transition: background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-link::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--white);
+    transform: scaleY(0);
+    transition: transform 0.3s;
+  }
+  .contact-link:hover { background: rgba(244,242,238,0.06); }
+  .contact-link:hover::after { transform: scaleY(1); }
+  .cl-icon {
+    width: 36px; height: 36px;
+    background: rgba(244,242,238,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 600;
+  }
+  .cl-text { flex: 1; }
+  .cl-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 2px;
+  }
+  .cl-value { font-size: 14px; font-weight: 400; }
+  .contact-right-title {
+    font-family: 'Clash Display', sans-serif;
+    font-size: clamp(36px, 5vw, 72px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: rgba(244,242,238,0.07);
+    margin-bottom: 64px;
+    user-select: none;
+  }
+  .availability {
+    padding: 32px;
+    border: 1px solid var(--subtle2);
+  }
+  .avail-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: #e0e0e0;
+    border-radius: 50%;
+    margin-right: 10px;
+    animation: pulse 2s infinite;
+  }
+  .avail-status {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 12px;
+  }
+  .avail-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(244,242,238,0.7);
+  }
+
+  /* Footer */
+  footer {
+    padding: 28px 56px;
+    border-top: 1px solid var(--subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer span {
+    font-size: 11px;
+    color: rgba(244,242,238,0.25);
+    letter-spacing: 0.06em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { gap: 24px; }
+    #hero { padding: 0 24px 72px; }
+    .hero-title { font-size: 64px; }
+    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 28px; }
+    #publications { padding: 28px 24px; }
+    .pub-inner { flex-direction: column; gap: 16px; }
+    #about, #contact { grid-template-columns: 1fr; padding: 80px 24px; gap: 48px; }
+    #portfolio { padding: 80px 24px; }
+    .portfolio-header { flex-direction: column; align-items: flex-start; gap: 28px; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .portfolio-item.featured { grid-column: span 1; aspect-ratio: 4/3; }
+    footer { flex-direction: column; gap: 8px; padding: 20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#hero" class="nav-logo">Teoman Tonn</a>
+  <ul class="nav-links">
+    <li><a href="#about">Über mich</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line-top"></div>
+  <p class="hero-eyebrow">Journalist · Video-Creator · Berlin</p>
+  <h1 class="hero-title">
+    <span>TEOMAN</span>
+    <span class="outline">TONN</span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc">Ich erzähle Geschichten, die hängen bleiben — an der Schnittstelle von Journalismus, Musik und digitalen Formaten.</p>
+    <a href="#portfolio" class="hero-cta">Portfolio ansehen →</a>
+  </div>
+</section>
+
+<section id="publications">
+  <div class="pub-inner">
+    <span class="pub-label">Bylines bei</span>
+    <div class="pub-logos">
+      <a href="https://www.rollingstone.de/author/teo-tonn/" target="_blank" class="pub-name">Rolling Stone</a>
+      <a href="https://www.musikexpress.de/author/teoman-tonn/" target="_blank" class="pub-name">Musikexpress</a>
+      <a href="#" class="pub-name">Billboard</a>
+      <a href="#" class="pub-name">Diffus</a>
+      <a href="https://www.metal-hammer.de" target="_blank" class="pub-name">Metal Hammer</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-img-wrap reveal">
+    <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&q=80" alt="Teoman Tonn" />
+    <div class="about-img-label">Teoman Tonn — Berlin, 2026</div>
+  </div>
+  <div class="reveal">
+    <p class="section-label">Über mich</p>
+    <h2 class="section-title">Journalist.<br><span class="dim">Creator.</span><br>Berlin.</h2>
+    <p class="about-text">In Nürnberg aufgewachsen zwischen türkischer und fränkischer Kultur habe ich früh gelernt, Dinge aus mehreren Perspektiven zu betrachten. Ernstes und Absurdes liegen für mich oft nah beieinander.</p>
+    <p class="about-text">Seit drei Jahren lebe ich in Berlin und arbeite an der Schnittstelle von Journalismus, Musik und digitalen Formaten. Beim Rolling Stone und Musikexpress habe ich Social Media sowie Video-Content strategisch aufgebaut. Davor war ich als Werkstudent bei der WELT-Gruppe tätig.</p>
+    <div class="about-quote">„In einer Welt im Dauer-Scroll möchte ich Inhalte schaffen, die einen Moment länger tragen als die nächste Wisch."</div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <div class="portfolio-header reveal">
+    <div>
+      <p class="section-label">Ausgewählte Arbeiten</p>
+      <h2 class="section-title">Portfolio</h2>
+    </div>
+    <div class="portfolio-tabs">
+      <button class="tab active" onclick="filterPortfolio('all', this)">Alle</button>
+      <button class="tab" onclick="filterPortfolio('video', this)">Video</button>
+      <button class="tab" onclick="filterPortfolio('print', this)">Print</button>
+      <button class="tab" onclick="filterPortfolio('format', this)">Formate</button>
+    </div>
+  </div>
+  <div class="portfolio-grid reveal">
+
+    <div class="portfolio-item featured show" data-cat="video">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=900&q=80" alt="RAF Camora">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Video · Rolling Stone Germany</span>
+        <h3 class="pi-title">RAF Camora im Berliner Studio — Behind the Cover</h3>
+        <a href="https://www.youtube.com/watch?v=iMMUYQ7Ybzc" target="_blank" class="pi-link">Zum Video →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Video · Rolling Stone</p>
+        <p class="pi-label-title">RAF Camora — Behind the Cover</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="video">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="ASAP Ferg">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Video · Rolling Stone Germany</span>
+        <h3 class="pi-title">A$AP Ferg — „Ego ist nur Unsicherheit"</h3>
+        <a href="https://www.rollingstone.de/author/teo-tonn/" target="_blank" class="pi-link">Zum Interview →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Video · Rolling Stone</p>
+        <p class="pi-label-title">A$AP Ferg Interview</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="video">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&q=80" alt="Zartmann">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Doku · Rolling Stone Germany</span>
+        <h3 class="pi-title">Zartmann — Exklusive Release-Doku</h3>
+        <a href="https://www.rollingstone.de/author/teo-tonn/" target="_blank" class="pi-link">Zur Doku →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Doku · Rolling Stone</p>
+        <p class="pi-label-title">Zartmann Release-Doku</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="print">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=600&q=80" alt="Gzuz">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Interview · Rolling Stone Germany</span>
+        <h3 class="pi-title">Gzuz — „Wir sind keine Monster"</h3>
+        <a href="https://www.rollingstone.de/gzuz-im-exklusiven-rolling-stone-interview-wir-sind-keine-monster-3045529/" target="_blank" class="pi-link">Zum Artikel →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Interview · Rolling Stone</p>
+        <p class="pi-label-title">Gzuz — Exklusiv-Interview</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="print">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1604681630993-5c5285da10eb?w=600&q=80" alt="HaftBars">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Reportage · Diffus</span>
+        <h3 class="pi-title">HaftBars — Rap als zweite Chance</h3>
+        <a href="#" class="pi-link">Zur Reportage →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Reportage · Diffus</p>
+        <p class="pi-label-title">HaftBars — Rap als zweite Chance</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="format">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&q=80" alt="Blind Interviews">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Format · Rolling Stone Germany</span>
+        <h3 class="pi-title">Blind Interviews — Formatentwicklung</h3>
+        <a href="https://www.rollingstone.de/author/teo-tonn/" target="_blank" class="pi-link">Zum Format →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Format · Rolling Stone</p>
+        <p class="pi-label-title">Blind Interviews</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="video">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=600&q=80" alt="Rock am Ring">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Video · Rock am Ring</span>
+        <h3 class="pi-title">Kontra K crasht SDP-Interview</h3>
+        <a href="https://www.rollingstone.de/author/teo-tonn/" target="_blank" class="pi-link">Zum Video →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Video · Rock am Ring</p>
+        <p class="pi-label-title">Kontra K crasht SDP-Interview</p>
+      </div>
+    </div>
+
+    <div class="portfolio-item show" data-cat="format">
+      <img class="pi-img" src="https://images.unsplash.com/photo-1574170609306-fd2e1c66e7e6?w=600&q=80" alt="60 Sekunden">
+      <div class="portfolio-overlay">
+        <span class="pi-cat">Format · Musikexpress</span>
+        <h3 class="pi-title">60 Sekunden für Künstler</h3>
+        <a href="https://www.musikexpress.de/author/teoman-tonn/" target="_blank" class="pi-link">Zum Format →</a>
+      </div>
+      <div class="pi-label">
+        <p class="pi-label-cat">Format · Musikexpress</p>
+        <p class="pi-label-title">60 Sekunden für Künstler</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="contact">
+  <div class="reveal">
+    <p class="section-label">Kontakt</p>
+    <h2 class="section-title">Lass uns<br>sprechen.</h2>
+    <p class="contact-desc">Für Anfragen zu Interviews, Formatentwicklung, Social Media oder Kooperationen.</p>
+    <div class="contact-links">
+      <a href="mailto:teoman.tonn@gmail.com" class="contact-link">
+        <div class="cl-icon">@</div>
+        <div class="cl-text">
+          <p class="cl-label">E-Mail</p>
+          <p class="cl-value">teoman.tonn@gmail.com</p>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/teoman-tonn-584197164/" target="_blank" class="contact-link">
+        <div class="cl-icon">in</div>
+        <div class="cl-text">
+          <p class="cl-label">LinkedIn</p>
+          <p class="cl-value">Teoman Tonn</p>
+        </div>
+      </a>
+      <a href="https://www.instagram.com/thisisteo" target="_blank" class="contact-link">
+        <div class="cl-icon">◎</div>
+        <div class="cl-text">
+          <p class="cl-label">Instagram</p>
+          <p class="cl-value">@thisisteo</p>
+        </div>
+      </a>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="contact-right-title">GET<br>IN<br>TOUCH</div>
+    <div class="availability">
+      <p class="avail-status"><span class="avail-dot"></span>Verfügbar für Projekte</p>
+      <p class="avail-text">Offen für Festanstellungen, Freelance-Aufträge und Kooperationen in den Bereichen Journalismus, Video und Social Media.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Teoman Tonn — Freier Journalist & Video-Creator, Berlin</span>
+  <span>teomantonn.com</span>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  })();
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+
+  function filterPortfolio(cat, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const items = document.querySelectorAll('.portfolio-item');
+    items.forEach(item => {
+      item.classList.remove('featured');
+      item.classList.toggle('show', cat === 'all' || item.dataset.cat === cat);
+    });
+    const visible = document.querySelectorAll('.portfolio-item.show');
+    if (visible.length > 0 && cat === 'all') visible[0].classList.add('featured');
+  }
+</script>
+</body>
+</html>
